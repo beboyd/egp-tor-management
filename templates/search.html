@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ค้นหา - e-GP TOR Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        
+        .search-bar {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .search-bar input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 5px;
+        }
+        
+        .search-bar input:focus {
+            outline: none;
+        }
+        
+        .results {
+            padding: 30px;
+        }
+        
+        .results-header {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .results-header h2 {
+            color: #333;
+        }
+        
+        .results-count {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .result-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+        
+        .result-title {
+            color: #667eea;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .result-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .result-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .result-snippet {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .result-snippet mark {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .result-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 1.1em;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-link">← กลับหน้าหลัก</a>
+            <h1>🔍 ค้นหาเอกสาร TOR</h1>
+            <div class="search-bar">
+                <form action="/search" method="get">
+                    <input type="text" name="q" value="{{ keyword }}" placeholder="ค้นหาคำสำคัญ..." autofocus />
+                </form>
+            </div>
+        </div>
+        
+        <div class="results">
+            {% if keyword %}
+                <div class="results-header">
+                    <h2>ผลการค้นหา: "{{ keyword }}"</h2>
+                    <p class="results-count">พบ {{ results|length }} รายการ</p>
+                </div>
+                
+                {% if results %}
+                    {% for result in results %}
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="result-title">{{ result.project_name }}</div>
+                        </div>
+                        
+                        <div class="result-meta">
+                            <span>📁 {{ result.filename }}</span>
+                            <span>📄 หน้า {{ result.page_number }}</span>
+                            <span>🏢 {{ result.department }}</span>
+                            <span>💰 {{ "{:,.0f}".format(result.budget) }} บาท</span>
+                        </div>
+                        
+                        <div class="result-snippet">
+                            {{ result.snippet|safe }}
+                        </div>
+                        
+                        <div class="result-actions">
+                            <a href="/pdf/{{ result.pdf_id }}" class="btn" target="_blank">เปิดไฟล์ PDF</a>
+                            <a href="/download/{{ result.pdf_id }}" class="btn btn-secondary">ดาวน์โหลด</a>
+                            <a href="/api/pdf/{{ result.pdf_id }}" class="btn btn-secondary" target="_blank">ดู JSON</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <h3>ไม่พบผลลัพธ์</h3>
+                        <p>ลองใช้คำค้นหาอื่น หรือตรวจสอบการสะกดคำ</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>กรุณากรอกคำค้นหา</h3>
+                    <p>พิมพ์คำสำคัญที่ต้องการค้นหาในช่องด้านบน</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
